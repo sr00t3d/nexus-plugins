@@ -2,11 +2,23 @@
 
 [![NEXUS Platform](https://img.shields.io/badge/NEXUS-Platform-0052cc.svg)](https://github.com/sr00t3d/nexus)
 [![Plugin Standard](https://img.shields.io/badge/Plugin%20Standard-v4.2-emerald.svg)](https://github.com/sr00t3d/nexus)
+[![Submeter Plugin](https://img.shields.io/badge/Submeter%20Plugin-Formul%C3%A1rio-indigo.svg)](https://github.com/sr00t3d/nexus-plugins/issues/new?template=submit_plugin.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Repositório central oficial de distribuição e marketplace de plugins para o **NEXUS Intelligence Platform**.
 
 Este repositório atua como o registro oficial de pacotes compilados e autocontidos em formato ZIP. As instâncias do NEXUS em todo o mundo consultam este repositório para permitir descoberta de plugins com um clique, instalações remotas, verificações automáticas de atualização e upgrades contínuos diretamente pelo Painel de Administração.
+
+---
+
+### 🚀 Ações Rápidas & Submissões
+
+| Ação | Link Direto |
+|---|---|
+| 🧩 **Submeter Novo Plugin** | [👉 Abrir Formulário de Submissão](https://github.com/sr00t3d/nexus-plugins/issues/new?template=submit_plugin.yml) |
+| 🔄 **Submeter Atualização de Versão** | [👉 Abrir Formulário de Atualização](https://github.com/sr00t3d/nexus-plugins/issues/new?template=update_plugin.yml) |
+| 📥 **Abrir um Pull Request** | [👉 Criar Pull Request](https://github.com/sr00t3d/nexus-plugins/compare) |
+| 📖 **English Documentation** | [👉 Read English README](README.md) |
 
 ---
 
@@ -158,8 +170,8 @@ zip -r meu-plugin-1.0.0.zip meu-plugin/ -x "*.git*" "*.github*" "*node_modules*"
 ```
 
 ### Passo 3: Submeter via Formulário ou Pull Request no GitHub
-1. **Formulário de Issue:** Abra uma issue em **Issues → New Issue → 🧩 Submeter Novo Plugin** preenchendo todos os metadados do projeto.
-2. **Pull Request:** Faça um Fork de `https://github.com/sr00t3d/nexus-plugins`, adicione `meu-plugin-1.0.0.zip` na raiz e abra um Pull Request.
+1. **Formulário de Issue:** Submeta via [👉 Formulário de Submissão de Plugin](https://github.com/sr00t3d/nexus-plugins/issues/new?template=submit_plugin.yml) informando os links e metadados.
+2. **Pull Request:** Faça um Fork de `https://github.com/sr00t3d/nexus-plugins`, adicione `meu-plugin-1.0.0.zip` na raiz e [👉 Abra um Pull Request](https://github.com/sr00t3d/nexus-plugins/compare).
 3. Preencha o checklist pré-configurado no template do PR.
 
 ---
@@ -169,7 +181,7 @@ zip -r meu-plugin-1.0.0.zip meu-plugin/ -x "*.git*" "*.github*" "*node_modules*"
 1. Incremente a versão em `plugin.json` e `lang.json` dentro do seu repositório de código-fonte.
 2. Forneça `update.sql` ou `update.php` caso sejam necessárias migrações de banco.
 3. Empacote a nova versão como `meu-plugin-1.1.0.zip`.
-4. Abra um PR adicionando `meu-plugin-1.1.0.zip` ao lado das versões anteriores.
+4. Submeta via [👉 Formulário de Atualização de Versão](https://github.com/sr00t3d/nexus-plugins/issues/new?template=update_plugin.yml) ou [👉 Abra um Pull Request](https://github.com/sr00t3d/nexus-plugins/compare).
 5. O CI atualizará automaticamente o `catalog.json`, e as instâncias do NEXUS passarão a exibir o badge âmbar **"Atualização"** com botão para upgrade em 1 clique.
 
 ---
