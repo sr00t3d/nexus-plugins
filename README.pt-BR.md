@@ -10,28 +10,56 @@ Este repositório atua como o registro oficial de pacotes compilados e autoconti
 
 ---
 
-## 🏛️ Arquitetura do Repositório
+## 🏛️ Arquitetura do Repositório & Versionamento
 
-Para garantir simplicidade, distribuição limpa e segurança, **este repositório hospeda exclusivamente os arquivos compilados de release em formato ZIP**:
+Para garantir distribuição limpa, retenção de histórico de versões e consultas de catálogo instantâneas, **este repositório hospeda arquivos ZIP compilados com versionamento semântico**:
 
 ```
 nexus-plugins/
-├── {plugin-slug}.zip     # Pacote compilado autocontido (contém todos os arquivos, metadados e ícones)
-└── README.md             # Documentação do repositório e diretrizes de publicação
+├── {plugin-slug}-{version}.zip   # Pacote ZIP compilado e autocontido de uma versão específica
+├── catalog.json                  # Catálogo consolidado de alta performance (gerado via CI)
+├── catalog_cache.json            # Cache de compilação com hash SHA-256 (0ms para arquivos inalterados)
+├── .github/
+│   ├── workflows/build-catalog.yml  # GitHub Actions para compilação automática
+│   ├── pull_request_template.md     # Formulário e checklist obrigatório para Pull Requests
+│   └── ISSUE_TEMPLATE/
+│       ├── submit_plugin.yml        # Formulário interativo para novos plugins
+│       ├── update_plugin.yml        # Formulário interativo para novas versões
+│       └── config.yml               # Configuração dos templates de issue
+├── scripts/
+│   └── build_catalog.py             # Script de compilação incremental com ordenação SemVer
+├── README.md                        # Documentação em inglês
+└── README.pt-BR.md                  # Documentação em português
 ```
 
-> **Tudo embutido no ZIP:** Metadados (`plugin.json`), ícones (`icon.svg`), lógica de backend (`plugin.php`, `backend.php`), telas de frontend (`tab.php`) e traduções (`lang.json`) ficam todos empacotados dentro do único arquivo `{plugin-slug}.zip`. O NEXUS inspeciona e extrai as informações automaticamente na descoberta.
+### 📦 Convenção de Pacotes Multi-Versão (Padrão WordPress)
+
+Os arquivos devem seguir o padrão `{slug}-{versao}.zip`:
+* `sample-tool-1.0.0.zip` (Versão inicial)
+* `sample-tool-1.1.0.zip` (Atualização com novas funcionalidades)
+* `sample-tool-2.0.0.zip` (Versão com alterações estruturais)
+
+> **Resolução Automática de Versões:** O compilador de catálogo analisa todos os pacotes, agrupa-os por `slug` e aplica a ordenação **SemVer**. A versão mais alta é automaticamente eleita como o alvo padrão de instalação/atualização na Central do NEXUS, enquanto as versões anteriores permanecem preservadas para histórico ou rollback.
+
+---
+
+## ⚡ Compilação Incremental do Catálogo (`catalog.json`)
+
+Para evitar lentidão mesmo com milhares de plugins:
+1. **Cache SHA-256:** O script de compilação (`scripts/build_catalog.py`) compara o hash de cada ZIP com `catalog_cache.json`. Arquivos que não foram alterados são lidos do cache em **0ms**.
+2. **Automação via GitHub Actions:** Toda vez que um arquivo `.zip` é enviado para o branch `main`, o GitHub Actions regera e publica o `catalog.json` de forma transparente.
+3. **Requisição Única O(1):** O painel NEXUS faz apenas **1 única requisição** via CDN ao `catalog.json` em ~50ms, mantendo cache local no banco por 1 hora.
 
 ---
 
 ## 📦 Anatomia de um Plugin NEXUS (Dentro do ZIP)
 
-Todo plugin enviado como `{slug}.zip` deve conter uma estrutura de pasta válida com os seguintes arquivos padrão:
+Todo plugin enviado como `{slug}-{version}.zip` deve conter uma estrutura de pasta padrão com os seguintes arquivos:
 
 ```
-{plugin-slug}.zip
+{plugin-slug}-{version}.zip
 └── {plugin-slug}/
-    ├── plugin.json         # [Obrigatório] Manifesto e metadados do plugin (nome, slug, versão, autor, website)
+    ├── plugin.json         # [Obrigatório] Manifesto e metadados (nome, slug, versão, autor, website)
     ├── plugin.php          # [Obrigatório] Entry point (registra aba, docs, actions de API e enrichers)
     ├── backend.php         # [Obrigatório] Lógica de negócio, chamadas de API e métodos de DB
     ├── tab.php             # [Obrigatório] Interface Alpine.js com aba obrigatória de Configurações
@@ -106,15 +134,15 @@ Todo plugin que necessita de credenciais externas ou parâmetros deve possuir um
 ┌─────────────────────────┐          ┌───────────────────────────┐          ┌─────────────────────────┐
 │ Repositório Separado    │          │   Workspace Local NEXUS   │          │  sr00t3d/nexus-plugins  │
 │ (ex: github.com/user/   │ ───────► │ (Build, Teste & Empacotar │ ───────► │  (Pull Request com o    │
-│  nexus-meu-plugin)      │          │  Arquivo ZIP Limpo)       │          │   Pacote ZIP Compilado) │
+│  nexus-meu-plugin)      │          │  Arquivo ZIP Limpo)       │          │   {slug}-{versao}.zip)  │
 └─────────────────────────┘          └───────────────────────────┘          └─────────────────────────┘
 ```
 
 ### Passo 1: Desenvolver em um Repositório Separado
 Mantenha o código-fonte do seu plugin em um repositório Git independente (ex: `https://github.com/seu-usuario/nexus-meu-plugin`). Isso mantém seu histórico de Git, CI/CD e issues isolados e organizados.
 
-### Passo 2: Empacotar o Arquivo ZIP
-Empacote o diretório do plugin em um arquivo limpo autocontido sem resíduos de desenvolvimento:
+### Passo 2: Empacotar o Arquivo ZIP Versionado
+Empacote o diretório do plugin em um arquivo limpo autocontido:
 
 ```bash
 # Acesse o diretório do seu plugin
@@ -124,55 +152,25 @@ cd plugins/meu-plugin
 find . -name ".DS_Store" -delete
 find . -name "__MACOSX" -delete
 
-# Crie o pacote ZIP compilado
+# Crie o pacote ZIP compilado com a versão
 cd ..
-zip -r meu-plugin.zip meu-plugin/ -x "*.git*" "*.github*" "*node_modules*" "*.DS_Store*" "*tests*"
+zip -r meu-plugin-1.0.0.zip meu-plugin/ -x "*.git*" "*.github*" "*node_modules*" "*.DS_Store*" "*tests*"
 ```
 
-### Passo 3: Fork e Envio para o `nexus-plugins`
-1. Faça um Fork de `https://github.com/sr00t3d/nexus-plugins`.
-2. Adicione na raiz do repositório apenas o arquivo `meu-plugin.zip`.
-3. Faça o commit:
-   ```bash
-   git commit -m "feat(plugin): add meu-plugin v1.0.0"
-   ```
-4. Abra um Pull Request contra `sr00t3d/nexus-plugins:main`.
-5. Na descrição do PR, informe o link do seu repositório de código-fonte, notas da versão e instruções de teste.
+### Passo 3: Submeter via Formulário ou Pull Request no GitHub
+1. **Formulário de Issue:** Abra uma issue em **Issues → New Issue → 🧩 Submeter Novo Plugin** preenchendo todos os metadados do projeto.
+2. **Pull Request:** Faça um Fork de `https://github.com/sr00t3d/nexus-plugins`, adicione `meu-plugin-1.0.0.zip` na raiz e abra um Pull Request.
+3. Preencha o checklist pré-configurado no template do PR.
 
 ---
 
-## 🔍 Ciclo de Revisão e Aprovação
+## 🔄 Publicação de Atualizações
 
-```
-[PR Aberto] ──► [Varredura Automatizada (Semgrep/Lint)] ──► [Auditoria de Segurança Manual] ──► [Merge no Main] ──► [Disponível no Painel]
-```
-
-1. **Validação Automatizada:**
-   - Inspeção e validação do schema do `plugin.json` contido dentro do arquivo ZIP.
-   - Verificação de integridade dos arquivos obrigatórios (`tab.php`, `lang.json`, `doc.md`, `icon.svg`).
-   - Auditoria de segurança de queries SQL (`plugin_admin_sql_is_safe`).
-2. **Revisão Manual de Segurança:**
-   - Conferência da sanitização de entradas e ausência de dados mockados.
-   - Auditoria de segurança em conexões externas e proteção de credenciais.
-   - Validação da experiência de usuário em Alpine.js + Tailwind CSS de acordo com os padrões visuais do NEXUS.
-3. **Disponibilização:**
-   - Após o merge, todas as instâncias do NEXUS passam a exibir o plugin em **Admin → Gestão de Plugins → Instalar Novo Plugin → Instalar da Central**.
-
----
-
-## 🔄 Versionamento e Atualizações Automáticas
-
-O NEXUS utiliza **Versionamento Semântico (SemVer)** (`MAJOR.MINOR.PATCH`):
-- `1.0.0` $\rightarrow$ Release inicial.
-- `1.0.1` $\rightarrow$ Correções de bugs / patches.
-- `1.1.0` $\rightarrow$ Novas funcionalidades ou telas adicionais.
-- `2.0.0` $\rightarrow$ Grandes reformulações arquiteturais.
-
-Ao publicar uma atualização:
-1. Atualize a chave `version` no `plugin.json` do seu plugin.
-2. Forneça `update.sql` / `update.php` caso sejam necessárias migrações de banco ou configuração.
-3. Envie o PR com o `{slug}.zip` atualizado.
-4. O painel NEXUS compara a versão instalada com a versão do arquivo remoto (`compareVersions()`), exibindo o badge âmbar **"Atualização"** e habilitando a atualização com um clique.
+1. Incremente a versão em `plugin.json` e `lang.json` dentro do seu repositório de código-fonte.
+2. Forneça `update.sql` ou `update.php` caso sejam necessárias migrações de banco.
+3. Empacote a nova versão como `meu-plugin-1.1.0.zip`.
+4. Abra um PR adicionando `meu-plugin-1.1.0.zip` ao lado das versões anteriores.
+5. O CI atualizará automaticamente o `catalog.json`, e as instâncias do NEXUS passarão a exibir o badge âmbar **"Atualização"** com botão para upgrade em 1 clique.
 
 ---
 
