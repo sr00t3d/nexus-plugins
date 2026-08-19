@@ -1,0 +1,12 @@
+{
+  "name": "Sample Tool",
+  "slug": "sample-tool",
+  "version": "1.0.0",
+  "description": "Plugin de demonstração e teste de instalação remota da Central NEXUS.",
+  "author": "sr00t3d",
+  "author_url": "https://github.com/sr00t3d",
+  "website": "https://github.com/sr00t3d/nexus-plugins",
+  "category": "Utilitários",
+  "icon": "sample-tool.svg",
+  "is_core": false
+}
