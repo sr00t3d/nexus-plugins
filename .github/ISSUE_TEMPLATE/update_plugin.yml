@@ -1,0 +1,55 @@
+name: 🔄 Atualização de Plugin Existente
+description: Formulário para submeter uma nova versão de um plugin já catalogado no NEXUS.
+title: "[Atualização]: "
+labels: ["atualizacao-plugin", "aguardando-revisao"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Utilize este formulário para solicitar a publicação de uma nova versão de um plugin existente na Central NEXUS.
+
+  - type: input
+    id: plugin_slug
+    attributes:
+      label: Slug do Plugin
+      placeholder: Ex: cloudflare-turnstile
+    validations:
+      required: true
+
+  - type: input
+    id: new_version
+    attributes:
+      label: Nova Versão (SemVer)
+      placeholder: Ex: 1.1.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: changelog
+    attributes:
+      label: Changelog / Notas da Versão
+      description: O que mudou nesta versão? (Novas features, correções de bugs, migrações de DB).
+      placeholder: |
+        - Adicionado suporte a nova API
+        - Correção de bug no formulário de configurações
+        - Incluído update.sql para migração de schema
+    validations:
+      required: true
+
+  - type: input
+    id: pr_link
+    attributes:
+      label: Link do Pull Request (se já aberto)
+      placeholder: https://github.com/sr00t3d/nexus-plugins/pull/123
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Verificações de Atualização
+      options:
+        - label: "A nova versão foi incrementada no plugin.json interno e no arquivo ZIP."
+          required: true
+        - label: "Migrações de banco (update.sql/update.php) foram fornecidas se houver mudança de schema."
+          required: true
+        - label: "A atualização foi testada com sucesso a partir da versão anterior."
+          required: true

@@ -1,0 +1,99 @@
+name: 🧩 Submeter Novo Plugin para NEXUS
+description: Formulário oficial para solicitar a inclusão de um novo plugin na Central NEXUS.
+title: "[Novo Plugin]: "
+labels: ["novo-plugin", "aguardando-revisao"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por contribuir para o ecossistema do **NEXUS Intelligence Platform**!
+        Preencha os campos abaixo com os dados do seu plugin. Após a submissão, nossa equipe analisará o código e revisará o Pull Request.
+
+  - type: input
+    id: plugin_name
+    attributes:
+      label: Nome do Plugin
+      description: Nome visível do plugin na Central do NEXUS.
+      placeholder: Ex: Cloudflare Turnstile
+    validations:
+      required: true
+
+  - type: input
+    id: plugin_slug
+    attributes:
+      label: Slug do Plugin
+      description: Identificador único em minúsculas e hífens.
+      placeholder: Ex: cloudflare-turnstile
+    validations:
+      required: true
+
+  - type: input
+    id: plugin_version
+    attributes:
+      label: Versão Inicial
+      description: Versão SemVer inicial (ex: 1.0.0).
+      placeholder: 1.0.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: plugin_category
+    attributes:
+      label: Categoria do Plugin
+      options:
+        - Segurança
+        - Threat Intelligence
+        - OSINT
+        - SIEM
+        - Red Team & Pentest
+        - IA & Automação
+        - Utilitários
+        - DevOps & Cloud
+    validations:
+      required: true
+
+  - type: input
+    id: source_repo
+    attributes:
+      label: Repositório de Código-Fonte
+      description: Link público para o repositório original do código-fonte.
+      placeholder: https://github.com/usuario/nexus-meu-plugin
+    validations:
+      required: true
+
+  - type: input
+    id: author_info
+    attributes:
+      label: Autor / Desenvolvedor
+      description: Seu nome ou organização e link de contato.
+      placeholder: Percio Andrade (https://github.com/sr00t3d)
+    validations:
+      required: true
+
+  - type: textarea
+    id: plugin_description
+    attributes:
+      label: Descrição do Plugin
+      description: Resuma o que o plugin faz e quais problemas ele resolve.
+      placeholder: Proteção inteligente contra bots sem CAPTCHA e widget de verificação interativa Turnstile.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: security_checklist
+    attributes:
+      label: Conformidade com os Padrões de Segurança do NEXUS
+      description: Confirme que seu plugin atende a todos os critérios obrigatórios.
+      options:
+        - label: "Sem dados falsos: O plugin não retorna dados mockados e retorna HTTP 401 quando desconfigurado."
+          required: true
+        - label: "Aba Configurações presente em tab.php com campos seguros (type='password')."
+          required: true
+        - label: "Todas as entradas sanitizadas com nx_sn_*() e queries PDO com prepared statements."
+          required: true
+        - label: "Comandos de shell executados exclusivamente com nx_secure_exec_*()."
+          required: true
+        - label: "Scripts em tab.php utilizam nonce CSP."
+          required: true
+        - label: "Pacote compilado ZIP testado com sucesso no ambiente NEXUS."
+          required: true

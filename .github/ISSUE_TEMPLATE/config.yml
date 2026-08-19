@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Dúvidas sobre Criação de Plugins
+    url: https://github.com/sr00t3d/nexus/discussions
+    about: Faça perguntas e tire dúvidas com a comunidade e mantenedores do NEXUS.

@@ -1,0 +1,18 @@
+[
+  {
+    "slug": "sample-tool",
+    "name": "Sample Tool",
+    "version": "1.1.0",
+    "description": "Plugin de teste com suporte a múltiplas versões e update.",
+    "author": "sr00t3d",
+    "author_url": "https://github.com/sr00t3d",
+    "website": "https://github.com/sr00t3d/nexus-plugins",
+    "category": "Utilitários",
+    "zip_url": "https://raw.githubusercontent.com/sr00t3d/nexus-plugins/main/sample-tool-1.1.0.zip",
+    "icon": "icon.svg",
+    "versions": {
+      "1.0.0": "https://raw.githubusercontent.com/sr00t3d/nexus-plugins/main/sample-tool-1.0.0.zip",
+      "1.1.0": "https://raw.githubusercontent.com/sr00t3d/nexus-plugins/main/sample-tool-1.1.0.zip"
+    }
+  }
+]

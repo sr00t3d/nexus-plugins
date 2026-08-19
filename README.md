@@ -6,25 +6,47 @@
 
 Official central distribution repository and marketplace for **NEXUS Intelligence Platform** plugins.
 
-This repository serves as the official registry for compiled, production-ready plugin packages. NEXUS instances worldwide query this repository to enable one-click plugin discovery, remote installations, automated update checks, and seamless upgrades from the Admin Dashboard.
+This repository serves as the official registry for compiled, self-contained plugin ZIP packages. NEXUS instances worldwide query this repository to enable one-click plugin discovery, remote installations, automated update checks, and seamless upgrades from the Admin Dashboard.
 
 ---
 
 ## 🏛️ Repository Architecture
 
-To ensure high reliability, fast downloads, and security, **this repository only hosts compiled release assets**:
+To maintain simplicity, clean distribution, and security, **this repository only hosts compiled release ZIP archives**:
 
 ```
 nexus-plugins/
-├── {plugin-slug}.zip     # Compiled plugin package (production ZIP archive)
-├── {plugin-slug}.json    # Metadata manifest for discovery and version checks
-├── {plugin-slug}.svg     # Vector icon (displayed in the marketplace and tabs)
+├── {plugin-slug}.zip     # Self-contained compiled plugin package (contains all plugin files, metadata & icons)
 └── README.md             # Repository documentation and publishing guidelines
 ```
 
-### Manifest Schema (`{plugin-slug}.json`)
+> **Everything is embedded:** Metadata (`plugin.json`), icons (`icon.svg`), logic (`plugin.php`, `backend.php`), frontend views (`tab.php`), and localization (`lang.json`) are all packaged inside the single `{plugin-slug}.zip` file. NEXUS automatically inspects the archive upon discovery.
 
-For every plugin published, a `{plugin-slug}.json` must accompany the `.zip` archive:
+---
+
+## 📦 Anatomy of a NEXUS Plugin (Inside the ZIP)
+
+Every plugin submitted as `{slug}.zip` must contain a valid root folder or standard structure with the following files:
+
+```
+{plugin-slug}.zip
+└── {plugin-slug}/
+    ├── plugin.json         # [Required] Plugin manifest & metadata (name, slug, version, description, author, website)
+    ├── plugin.php          # [Required] Entry point (registers tab, docs, API actions, and enrichers)
+    ├── backend.php         # [Required] Backend business logic, API calls, and DB methods
+    ├── tab.php             # [Required] Alpine.js frontend view with mandatory Settings tab
+    ├── lang.json           # [Required] Multi-language dictionary (pt_BR and en_US)
+    ├── doc.md              # [Required] In-app markdown documentation
+    ├── fastr.json          # [Required] Fastr terminal slash command definitions
+    ├── icon.svg            # [Required] Vector SVG icon
+    ├── README.md           # [Required] English technical documentation
+    ├── README.pt-BR.md     # [Required] Portuguese technical documentation
+    ├── install.sql         # [Optional] Initial database schema (CREATE TABLE IF NOT EXISTS)
+    ├── update.sql          # [Optional] Incremental migration schema (ALTER TABLE, CREATE INDEX)
+    └── uninstall.sql       # [Optional] Database cleanup queries on removal
+```
+
+### Plugin Manifest Schema (`plugin.json`)
 
 ```json
 {
@@ -39,29 +61,6 @@ For every plugin published, a `{plugin-slug}.json` must accompany the `.zip` arc
   "icon": "icon.svg",
   "is_core": false
 }
-```
-
----
-
-## 📦 Anatomy of a NEXUS Plugin
-
-Every plugin submitted as `{slug}.zip` must contain a valid root structure with the following standard files:
-
-```
-plugins/{plugin-slug}/
-├── plugin.json         # [Required] Plugin manifest & metadata
-├── plugin.php          # [Required] Entry point (registers tab, docs, API actions, and enrichers)
-├── backend.php         # [Required] Backend business logic, API calls, and DB methods
-├── tab.php             # [Required] Alpine.js frontend view with mandatory Settings tab
-├── lang.json           # [Required] Multi-language dictionary (pt_BR and en_US)
-├── doc.md              # [Required] In-app markdown documentation
-├── fastr.json          # [Required] Fastr terminal slash command definitions
-├── icon.svg            # [Required] Vector SVG icon
-├── README.md           # [Required] English technical documentation
-├── README.pt-BR.md     # [Required] Portuguese technical documentation
-├── install.sql         # [Optional] Initial database schema (CREATE TABLE IF NOT EXISTS)
-├── update.sql          # [Optional] Incremental migration schema (ALTER TABLE, CREATE INDEX)
-└── uninstall.sql       # [Optional] Database cleanup queries on removal
 ```
 
 ---
@@ -115,7 +114,7 @@ Every plugin that requires external credentials or configuration must feature a 
 Maintain your plugin source code in an independent Git repository (e.g. `https://github.com/your-username/nexus-my-plugin`). This keeps your Git history, CI/CD, and issue tracking isolated and clean.
 
 ### Step 2: Build & Package the ZIP
-Package your plugin directory into a clean archive without development artifacts:
+Package your plugin directory into a clean self-contained archive without development artifacts:
 
 ```bash
 # Navigate to your plugin folder
@@ -132,10 +131,7 @@ zip -r my-plugin.zip my-plugin/ -x "*.git*" "*.github*" "*node_modules*" "*.DS_S
 
 ### Step 3: Fork and Submit to `nexus-plugins`
 1. Fork `https://github.com/sr00t3d/nexus-plugins`.
-2. Place the following files in the repository root:
-   - `my-plugin.zip` (the compiled archive)
-   - `my-plugin.json` (the discovery manifest)
-   - `my-plugin.svg` (the vector icon)
+2. Place `my-plugin.zip` in the repository root.
 3. Commit your changes:
    ```bash
    git commit -m "feat(plugin): add my-plugin v1.0.0"
@@ -152,7 +148,7 @@ zip -r my-plugin.zip my-plugin/ -x "*.git*" "*.github*" "*node_modules*" "*.DS_S
 ```
 
 1. **Automated Validation:**
-   - Schema validation of `plugin.json` and `{slug}.json`.
+   - Inspection and schema validation of `plugin.json` inside the ZIP archive.
    - Structural scan checking for mandatory files (`tab.php`, `lang.json`, `doc.md`, `icon.svg`).
    - SQL safety verification (`plugin_admin_sql_is_safe`).
 2. **Manual Security Review:**
@@ -173,10 +169,10 @@ NEXUS uses **Semantic Versioning (SemVer)** (`MAJOR.MINOR.PATCH`):
 - `2.0.0` $\rightarrow$ Major architecture revisions.
 
 When publishing an update:
-1. Update `version` in `plugin.json`, `lang.json`, and `{slug}.json`.
+1. Update `version` in `plugin.json` inside your plugin repository.
 2. Provide `update.sql` / `update.php` if database schema or configuration migrations are required.
-3. Submit a PR with the updated `{slug}.zip` and `{slug}.json`.
-4. NEXUS dashboards automatically compare the installed version with the remote catalog (`compareVersions()`), highlighting the amber **"Atualização / Update"** badge and enabling one-click updates.
+3. Submit a PR with the updated `{slug}.zip`.
+4. NEXUS dashboards automatically compare the installed version with the remote archive (`compareVersions()`), highlighting the amber **"Atualização / Update"** badge and enabling one-click updates.
 
 ---
 

@@ -6,25 +6,47 @@
 
 Repositório central oficial de distribuição e marketplace de plugins para o **NEXUS Intelligence Platform**.
 
-Este repositório atua como o registro oficial de pacotes compilados e prontos para produção. As instâncias do NEXUS em todo o mundo consultam este repositório para permitir descoberta de plugins com um clique, instalações remotas, verificações automáticas de atualização e upgrades contínuos diretamente pelo Painel de Administração.
+Este repositório atua como o registro oficial de pacotes compilados e autocontidos em formato ZIP. As instâncias do NEXUS em todo o mundo consultam este repositório para permitir descoberta de plugins com um clique, instalações remotas, verificações automáticas de atualização e upgrades contínuos diretamente pelo Painel de Administração.
 
 ---
 
 ## 🏛️ Arquitetura do Repositório
 
-Para garantir alta confiabilidade, downloads rápidos e segurança, **este repositório hospeda exclusivamente os artefatos compilados de release**:
+Para garantir simplicidade, distribuição limpa e segurança, **este repositório hospeda exclusivamente os arquivos compilados de release em formato ZIP**:
 
 ```
 nexus-plugins/
-├── {plugin-slug}.zip     # Pacote compilado do plugin (arquivo ZIP de produção)
-├── {plugin-slug}.json    # Manifesto de metadados para descoberta e verificação de versão
-├── {plugin-slug}.svg     # Ícone vetorial (exibido no marketplace e nas abas)
+├── {plugin-slug}.zip     # Pacote compilado autocontido (contém todos os arquivos, metadados e ícones)
 └── README.md             # Documentação do repositório e diretrizes de publicação
 ```
 
-### Esquema do Manifesto (`{plugin-slug}.json`)
+> **Tudo embutido no ZIP:** Metadados (`plugin.json`), ícones (`icon.svg`), lógica de backend (`plugin.php`, `backend.php`), telas de frontend (`tab.php`) e traduções (`lang.json`) ficam todos empacotados dentro do único arquivo `{plugin-slug}.zip`. O NEXUS inspeciona e extrai as informações automaticamente na descoberta.
 
-Para cada plugin publicado, um arquivo `{plugin-slug}.json` deve acompanhar o arquivo `.zip`:
+---
+
+## 📦 Anatomia de um Plugin NEXUS (Dentro do ZIP)
+
+Todo plugin enviado como `{slug}.zip` deve conter uma estrutura de pasta válida com os seguintes arquivos padrão:
+
+```
+{plugin-slug}.zip
+└── {plugin-slug}/
+    ├── plugin.json         # [Obrigatório] Manifesto e metadados do plugin (nome, slug, versão, autor, website)
+    ├── plugin.php          # [Obrigatório] Entry point (registra aba, docs, actions de API e enrichers)
+    ├── backend.php         # [Obrigatório] Lógica de negócio, chamadas de API e métodos de DB
+    ├── tab.php             # [Obrigatório] Interface Alpine.js com aba obrigatória de Configurações
+    ├── lang.json           # [Obrigatório] Dicionário multi-idioma (pt_BR e en_US)
+    ├── doc.md              # [Obrigatório] Documentação interna em Markdown
+    ├── fastr.json          # [Obrigatório] Definições de comandos slash do terminal Fastr
+    ├── icon.svg            # [Obrigatório] Ícone vetorial SVG
+    ├── README.md           # [Obrigatório] Documentação técnica em inglês
+    ├── README.pt-BR.md     # [Obrigatório] Documentação técnica em português
+    ├── install.sql         # [Opcional] Schema inicial do banco (CREATE TABLE IF NOT EXISTS)
+    ├── update.sql          # [Opcional] Schema de migração incremental (ALTER TABLE, CREATE INDEX)
+    └── uninstall.sql       # [Opcional] Queries de limpeza na desinstalação
+```
+
+### Esquema do Manifesto (`plugin.json`)
 
 ```json
 {
@@ -39,29 +61,6 @@ Para cada plugin publicado, um arquivo `{plugin-slug}.json` deve acompanhar o ar
   "icon": "icon.svg",
   "is_core": false
 }
-```
-
----
-
-## 📦 Anatomia de um Plugin NEXUS
-
-Todo plugin enviado como `{slug}.zip` deve conter uma estrutura raiz válida com os seguintes arquivos obrigatórios:
-
-```
-plugins/{plugin-slug}/
-├── plugin.json         # [Obrigatório] Manifesto e metadados do plugin
-├── plugin.php          # [Obrigatório] Entry point (registra aba, docs, actions de API e enrichers)
-├── backend.php         # [Obrigatório] Lógica de negócio, chamadas de API e métodos de DB
-├── tab.php             # [Obrigatório] Interface Alpine.js com aba obrigatória de Configurações
-├── lang.json           # [Obrigatório] Dicionário multi-idioma (pt_BR e en_US)
-├── doc.md              # [Obrigatório] Documentação interna em Markdown
-├── fastr.json          # [Obrigatório] Definições de comandos slash do terminal Fastr
-├── icon.svg            # [Obrigatório] Ícone vetorial SVG
-├── README.md           # [Obrigatório] Documentação técnica em inglês
-├── README.pt-BR.md     # [Obrigatório] Documentação técnica em português
-├── install.sql         # [Opcional] Schema inicial do banco (CREATE TABLE IF NOT EXISTS)
-├── update.sql          # [Opcional] Schema de migração incremental (ALTER TABLE, CREATE INDEX)
-└── uninstall.sql       # [Opcional] Queries de limpeza na desinstalação
 ```
 
 ---
@@ -115,7 +114,7 @@ Todo plugin que necessita de credenciais externas ou parâmetros deve possuir um
 Mantenha o código-fonte do seu plugin em um repositório Git independente (ex: `https://github.com/seu-usuario/nexus-meu-plugin`). Isso mantém seu histórico de Git, CI/CD e issues isolados e organizados.
 
 ### Passo 2: Empacotar o Arquivo ZIP
-Empacote o diretório do plugin em um arquivo limpo sem resíduos de desenvolvimento:
+Empacote o diretório do plugin em um arquivo limpo autocontido sem resíduos de desenvolvimento:
 
 ```bash
 # Acesse o diretório do seu plugin
@@ -132,10 +131,7 @@ zip -r meu-plugin.zip meu-plugin/ -x "*.git*" "*.github*" "*node_modules*" "*.DS
 
 ### Passo 3: Fork e Envio para o `nexus-plugins`
 1. Faça um Fork de `https://github.com/sr00t3d/nexus-plugins`.
-2. Adicione na raiz do repositório:
-   - `meu-plugin.zip` (o arquivo compilado)
-   - `meu-plugin.json` (o manifesto de descoberta)
-   - `meu-plugin.svg` (o ícone vetorial)
+2. Adicione na raiz do repositório apenas o arquivo `meu-plugin.zip`.
 3. Faça o commit:
    ```bash
    git commit -m "feat(plugin): add meu-plugin v1.0.0"
@@ -152,7 +148,7 @@ zip -r meu-plugin.zip meu-plugin/ -x "*.git*" "*.github*" "*node_modules*" "*.DS
 ```
 
 1. **Validação Automatizada:**
-   - Validação de schema do `plugin.json` e `{slug}.json`.
+   - Inspeção e validação do schema do `plugin.json` contido dentro do arquivo ZIP.
    - Verificação de integridade dos arquivos obrigatórios (`tab.php`, `lang.json`, `doc.md`, `icon.svg`).
    - Auditoria de segurança de queries SQL (`plugin_admin_sql_is_safe`).
 2. **Revisão Manual de Segurança:**
@@ -173,10 +169,10 @@ O NEXUS utiliza **Versionamento Semântico (SemVer)** (`MAJOR.MINOR.PATCH`):
 - `2.0.0` $\rightarrow$ Grandes reformulações arquiteturais.
 
 Ao publicar uma atualização:
-1. Atualize a chave `version` no `plugin.json`, `lang.json` e `{slug}.json`.
+1. Atualize a chave `version` no `plugin.json` do seu plugin.
 2. Forneça `update.sql` / `update.php` caso sejam necessárias migrações de banco ou configuração.
-3. Envie o PR com o `{slug}.zip` e `{slug}.json` atualizados.
-4. O painel NEXUS compara a versão instalada com a versão remota (`compareVersions()`), exibindo o badge âmbar **"Atualização"** e habilitando a atualização com um clique.
+3. Envie o PR com o `{slug}.zip` atualizado.
+4. O painel NEXUS compara a versão instalada com a versão do arquivo remoto (`compareVersions()`), exibindo o badge âmbar **"Atualização"** e habilitando a atualização com um clique.
 
 ---
 

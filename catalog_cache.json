@@ -1,0 +1,38 @@
+{
+  "sample-tool-1.0.0.zip": {
+    "hash": "714368ec4112926daeeb0bcd2817d850a5365d3606a2358982053f3e2780d532",
+    "meta": {
+      "file": "sample-tool-1.0.0.zip",
+      "hash": "714368ec4112926daeeb0bcd2817d850a5365d3606a2358982053f3e2780d532",
+      "slug": "sample-tool",
+      "name": "Sample Tool",
+      "version": "1.0.0",
+      "description": "Plugin de demonstração e teste de instalação remota da Central NEXUS.",
+      "author": "sr00t3d",
+      "author_url": "https://github.com/sr00t3d",
+      "website": "https://github.com/sr00t3d/nexus-plugins",
+      "category": "Utilitários",
+      "zip_url": "https://raw.githubusercontent.com/sr00t3d/nexus-plugins/main/sample-tool-1.0.0.zip",
+      "icon": "sample-tool.svg",
+      "is_core": false
+    }
+  },
+  "sample-tool-1.1.0.zip": {
+    "hash": "16472b1a30a8d6cc7acd56886878d54cf83f76dcab8336b1e4906007d311dd94",
+    "meta": {
+      "file": "sample-tool-1.1.0.zip",
+      "hash": "16472b1a30a8d6cc7acd56886878d54cf83f76dcab8336b1e4906007d311dd94",
+      "slug": "sample-tool",
+      "name": "Sample Tool",
+      "version": "1.1.0",
+      "description": "Plugin de teste com suporte a múltiplas versões e update.",
+      "author": "sr00t3d",
+      "author_url": "https://github.com/sr00t3d",
+      "website": "https://github.com/sr00t3d/nexus-plugins",
+      "category": "Utilitários",
+      "zip_url": "https://raw.githubusercontent.com/sr00t3d/nexus-plugins/main/sample-tool-1.1.0.zip",
+      "icon": "icon.svg",
+      "is_core": false
+    }
+  }
+}
