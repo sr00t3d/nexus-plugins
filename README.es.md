@@ -1,15 +1,22 @@
-# 🧩 Repositorio Central de Plugins NEXUS
+[![NEXUS Platform](https://img.shields.io/badge/NEXUS-Platform-0052cc.svg)](https://github.com/sr00t3d/nexus) [![Plugin Standard](https://img.shields.io/badge/Plugin%20Standard-v4.2-emerald.svg)](https://github.com/sr00t3d/nexus) [![Submit Plugin](https://img.shields.io/badge/Submit%20Plugin-Form-indigo.svg)](https://github.com/sr00t3d/nexus-plugins/issues/new?template=submit_plugin.yml) [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) **Idiomas:** [English](README.md) | [Português](README.pt-BR.md) | **Español**
 
-[![NEXUS Platform](https://img.shields.io/badge/NEXUS-Platform-0052cc.svg)](https://github.com/sr00t3d/nexus)
-[![Plugin Standard](https://img.shields.io/badge/Plugin%20Standard-v4.2-emerald.svg)](https://github.com/sr00t3d/nexus)
-[![Subir Plugin](https://img.shields.io/badge/Subir%20Plugin-Formulario-indigo.svg)](https://github.com/sr00t3d/nexus-plugins/issues/new?template=submit_plugin.yml)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+# NEXUS Plugins
 
-Repositorio central oficial de distribución y marketplace de plugins para la plataforma **NEXUS Intelligence Platform**.
+El catálogo oficial donde las instancias NEXUS descubren, instalan y actualizan plugins en un clic, y donde los desarrolladores envían plugins y versiones nuevas.
 
-Este repositorio actúa como el registro oficial de paquetes compilados y autónomos en formato ZIP. Las instancias de NEXUS en todo el mundo consultan este repositorio para habilitar el descubrimiento de plugins con un solo clic, instalaciones remotas, verificaciones automáticas de actualización y mejoras continuas directamente desde el Panel de Administración.
+## Funciones
+- Paquetes ZIP versionados con resolución SemVer de la versión más reciente
+- Índice `catalog.json` compilado con caché incremental SHA-256
+- Descubrimiento, instalación remota y verificación de actualizaciones en un clic desde el panel Admin
+- Formularios de envío y de actualización de versión, más ruta por pull request
+- Reglas obligatorias de desarrollo y seguridad para cada plugin enviado
 
----
+## Inicio rápido
+Instala plugins desde **Admin > Plugins > Install New Plugin** en tu instancia NEXUS; ella lee este catálogo. Para publicar, envía el ZIP del plugin por el formulario de envío o por pull request (ver Cómo Desarrollar y Enviar un Plugin abajo).
+
+## Visión General
+
+Repositorio central oficial de distribución y marketplace de plugins de la **NEXUS Intelligence Platform**. Este repositorio es el registro oficial de paquetes ZIP compilados y autónomos: las instancias NEXUS lo consultan para descubrimiento de plugins en un clic, instalaciones remotas, verificación automática de actualizaciones y mejoras directas desde el panel Admin.
 
 ### 🚀 Acciones Rápidas & Enlaces Directos
 
@@ -45,6 +52,15 @@ nexus-plugins/
 ├── README.pt-BR.md                  # Documentação em português
 └── README.es.md                     # Documentación en español
 ```
+
+---
+
+## ⚡ Compilación Incremental del Catálogo (`catalog.json`)
+
+Para evitar degradación de rendimiento con miles de plugins:
+1. **Caché SHA-256:** el script de compilación (`scripts/build_catalog.py`) calcula el hash SHA-256 de cada ZIP contra `catalog_cache.json`. Los paquetes sin cambios se cargan de la caché en **0ms**.
+2. **GitHub Action automática:** cuando un nuevo paquete `.zip` se sube o fusiona en `main`, GitHub Actions recompila y commitea el `catalog.json` actualizado.
+3. **Fetch único O(1):** NEXUS obtiene el único `catalog.json` vía CDN raw de GitHub en ~50ms y lo cachea localmente en la base de datos por 1 hora.
 
 ---
 
@@ -89,6 +105,24 @@ Todo plugin enviado como `{slug}-{version}.zip` debe contener una carpeta raíz 
 
 ---
 
-## 📄 Licencia
+## 🔄 Publicación de Actualizaciones
 
-Los plugins deben adoptar licenciamiento de código abierto (MIT, Apache-2.0 o BSD-3-Clause).
+1. Actualiza el campo `version` en `plugin.json` y `lang.json` dentro de tu plugin.
+2. Incluye `update.sql` o `update.php` si se necesitan migraciones de esquema/datos.
+3. Empaqueta la nueva versión como `mi-plugin-1.1.0.zip`.
+4. Envía mediante el [👉 Formulario de Actualización de Versión](https://github.com/sr00t3d/nexus-plugins/issues/new?template=update_plugin.yml) o [👉 abre un Pull Request](https://github.com/sr00t3d/nexus-plugins/compare).
+5. El CI actualiza automáticamente `catalog.json`, y las instancias NEXUS mostrarán el badge ámbar **"Atualização / Update"** para actualizar en un clic.
+
+---
+
+## Referencias
+
+- Repositorio: https://github.com/sr00t3d/nexus-plugins
+
+## Acerca de
+
+NEXUS Plugins es el repositorio central oficial de distribución y marketplace de plugins NEXUS: paquetes ZIP versionados, índice de catálogo compilado y formularios de envío para instalaciones en un clic.
+
+## Temas
+
+`nexus-plugin` `plugin-catalog` `marketplace` `plugin-registry` `distribution` `php`

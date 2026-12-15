@@ -1,15 +1,22 @@
-# 🧩 Repositório Central de Plugins NEXUS
+[![NEXUS Platform](https://img.shields.io/badge/NEXUS-Platform-0052cc.svg)](https://github.com/sr00t3d/nexus) [![Plugin Standard](https://img.shields.io/badge/Plugin%20Standard-v4.2-emerald.svg)](https://github.com/sr00t3d/nexus) [![Submit Plugin](https://img.shields.io/badge/Submit%20Plugin-Form-indigo.svg)](https://github.com/sr00t3d/nexus-plugins/issues/new?template=submit_plugin.yml) [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) **Idiomas:** [English](README.md) | **Português** | [Español](README.es.md)
 
-[![NEXUS Platform](https://img.shields.io/badge/NEXUS-Platform-0052cc.svg)](https://github.com/sr00t3d/nexus)
-[![Plugin Standard](https://img.shields.io/badge/Plugin%20Standard-v4.2-emerald.svg)](https://github.com/sr00t3d/nexus)
-[![Submeter Plugin](https://img.shields.io/badge/Submeter%20Plugin-Formul%C3%A1rio-indigo.svg)](https://github.com/sr00t3d/nexus-plugins/issues/new?template=submit_plugin.yml)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+# NEXUS Plugins
 
-Repositório central oficial de distribuição e marketplace de plugins para o **NEXUS Intelligence Platform**.
+O catálogo oficial onde instâncias NEXUS descobrem, instalam e atualizam plugins em um clique, e onde desenvolvedores enviam plugins e versões novas.
 
-Este repositório atua como o registro oficial de pacotes compilados e autocontidos em formato ZIP. As instâncias do NEXUS em todo o mundo consultam este repositório para permitir descoberta de plugins com um clique, instalações remotas, verificações automáticas de atualização e upgrades contínuos diretamente pelo Painel de Administração.
+## Recursos
+- Pacotes ZIP versionados com resolução SemVer da versão mais recente
+- Índice `catalog.json` compilado com cache incremental SHA-256
+- Descoberta, instalação remota e checagem de atualização em um clique pelo painel Admin
+- Formulários de envio e de atualização de versão, mais rota por pull request
+- Regras obrigatórias de desenvolvimento e segurança para todo plugin enviado
 
----
+## Início rápido
+Instale plugins em **Admin > Plugins > Install New Plugin** na sua instância NEXUS; ela lê este catálogo. Para publicar, envie o ZIP do plugin pelo formulário de envio ou por pull request (veja Como Desenvolver e Enviar um Plugin abaixo).
+
+## Visão Geral
+
+Repositório central oficial de distribuição e marketplace de plugins da **NEXUS Intelligence Platform**. Este repositório é o registro oficial de pacotes ZIP compilados e autossuficientes: instâncias NEXUS o consultam para descoberta de plugins em um clique, instalações remotas, checagem automática de atualizações e upgrades direto pelo painel Admin.
 
 ### 🚀 Ações Rápidas & Submissões
 
@@ -186,6 +193,14 @@ zip -r meu-plugin-1.0.0.zip meu-plugin/ -x "*.git*" "*.github*" "*node_modules*"
 
 ---
 
-## 📄 Licença
+## Referências
 
-Os plugins publicados neste repositório devem adotar licenciamento de código aberto (MIT, Apache-2.0 ou BSD-3-Clause). Consulte os manifestos individuais para termos de serviços de terceiros.
+- Repositório: https://github.com/sr00t3d/nexus-plugins
+
+## Sobre
+
+O NEXUS Plugins é o repositório central oficial de distribuição e marketplace de plugins NEXUS: pacotes ZIP versionados, índice de catálogo compilado e formulários de envio alimentando instalações em um clique.
+
+## Tópicos
+
+`nexus-plugin` `plugin-catalog` `marketplace` `plugin-registry` `distribution` `php`
